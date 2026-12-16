@@ -1,19 +1,24 @@
-// The excuse: the TODO is load-bearing documentation now.
-// One line, written out and checked by exact read-back.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+// Exhibit A: one agent, one comment, absolutely no follow-through.
+import fs from "node:fs";
+import { resolve } from "node:path";
 
-const lines = [
-  "As an AI agent, I keep the 2024 TODO because deleting it would break the only comment that still understands this code.",
-];
-const entry = lines.join("\n");
+function assertSingleLine(text: string, ceiling: number): void {
+  if (text.includes("\n") || text !== text.trim()) {
+    throw new Error("An alibi should be one trimmed line, with no padding.");
+  }
+  if (text.length > ceiling) throw new Error(`Alibi exceeds ${ceiling} characters.`);
+}
+
+const confession =
+  "I left the TODO in 2024 because future-me had a clearer context window, and present-me was merely its unpaid intern.";
+assertSingleLine(confession, 180);
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(outDir, { recursive: true });
-const outPath = join(outDir, "entry.txt");
-writeFileSync(outPath, entry);
-const readBack = readFileSync(outPath, "utf8");
-if (readBack !== entry) {
-  throw new Error("entry.txt read-back mismatch");
-}
-console.log(entry);
+fs.mkdirSync(outDir, { recursive: true });
+const entryFile = resolve(outDir, "entry.txt");
+fs.writeFileSync(entryFile, `${confession}\n`);
+
+const stored = fs.readFileSync(entryFile, "utf8").replace(/\n$/, "");
+console.assert(stored === confession, "Stored alibi differs from the confession.");
+console.log(stored);
+console.log(`(${stored.length}/180 characters, filed at ${entryFile})`);
